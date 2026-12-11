@@ -1,0 +1,16 @@
+name: "Multi Event pipline / workflow"
+
+on: 
+    push:
+        branches:
+            - master
+            - test
+
+
+jobs:
+    on-push:
+        runs-on: ubuntu-latest
+        steps:
+            - name: "Running on master push"
+              run: echo "Running on master"  
+            
