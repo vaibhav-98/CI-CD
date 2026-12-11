@@ -11,6 +11,12 @@ jobs:
     on-push:
         runs-on: ubuntu-latest
         steps:
-            - name: "Running on master push"
-              run: echo "Running on master"  
+            - name: "Running on master/test push"
+              run: echo "Running on master/test push"  
             
+
+    on-pull-request:
+        runs-on: ubuntu-latest
+        steps:
+            - name: "Running on master/test pull"
+              run: echo "Running on pull-request"  
