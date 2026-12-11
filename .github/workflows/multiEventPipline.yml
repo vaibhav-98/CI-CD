@@ -1,0 +1,24 @@
+name: "Multi Event pipline / workflow"
+
+on: 
+    push:
+        branches:
+            - master
+            - test
+
+
+jobs:
+    on-push:
+        if: github.event_name == 'push'
+        runs-on: ubuntu-latest
+        steps:
+            - name: "Running on master/test push"
+              run: echo "Running on master/test push"  
+            
+
+    on-pull-request:
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - name: "Running on master/test pull"
+              run: echo "Running on pull-request"  
