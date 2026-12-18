@@ -25,3 +25,10 @@ jobs:
         steps: # Steps to be executrd in the job
             - name: "Running on master/test pull"
               run: echo "Running on pull-request"               
+
+    on-worklow-dispact: # job3
+        if: github.event_name == 'workflow_dispatc'
+        runs-on: ubuntu-latest
+        steps: # Steps to be executrd in the job
+            - name: "Running on workflow dispatch"
+              run: echo "Running on workflow dispatch" 
