@@ -1,43 +1,145 @@
-name: "Multi Event pipline / workflow" # Name of the pipline
 
-on: 
-    push: # Event: whenever a ppush request is made to the repo on master / test branch
-        branches:
-            - master
-            - test
-    pull_request: # Event: whenever a pull request is made to the repo
-        branches:
-            - master
-        types:
-            - closed
-    workflow_dispatch:            
+# ==========================================================
+# WORKFLOW NAME
+# ==========================================================
+# This name appears in the GitHub Actions tab.
+name: "Multi Event CI Pipeline"
+
+# ==========================================================
+# WORKFLOW TRIGGERS (EVENTS)
+# ==========================================================
+# These events decide WHEN GitHub Actions should execute
+# this workflow.
+
+on:
+
+  # --------------------------------------------------------
+  # 1. PUSH EVENT
+  # --------------------------------------------------------
+  # Trigger the workflow whenever commits are pushed
+  # to either master or test branch.
+  push:
+    branches:
+      - master
+      - test
+
+  # --------------------------------------------------------
+  # 2. PULL REQUEST EVENT
+  # --------------------------------------------------------
+  # Trigger when a Pull Request targeting master is CLOSED.
+  #
+  # A PR can be closed in two ways:
+  # 1. Merged into the base branch.
+  # 2. Closed without merging.
+  #
+  # We use 'types: closed' because we only want to
+  # execute this workflow for the closed activity.
+  pull_request:
+    branches:
+      - master
+    types:
+      - closed
+
+  # --------------------------------------------------------
+  # 3. SCHEDULE EVENT
+  # --------------------------------------------------------
+  # Automatically execute this workflow every Tuesday
+  # and Thursday at 10:00 AM UTC.
+  #
+  # Cron format:
+  # minute hour day-of-month month day-of-week
+  #
+  # 0 10 * * 2,4 means:
+  # 0  = Minute
+  # 10 = Hour (10 AM UTC)
+  # *  = Every day of the month
+  # *  = Every month
+  # 2,4 = Tuesday and Thursday
+  schedule:
+    - cron: '0 10 * * 2,4'
+
+  # --------------------------------------------------------
+  # 4. WORKFLOW DISPATCH EVENT
+  # --------------------------------------------------------
+  # Allows us to manually execute this workflow
+  # from the GitHub Actions tab.
+  workflow_dispatch:
+
+
+# ==========================================================
+# JOBS
+# ==========================================================
+# Jobs contain the actual tasks that GitHub Actions executes.
+#
+# Each job runs on a GitHub-hosted virtual machine.
+# Here we are using Ubuntu as our runner.
 
 jobs:
-    on-push: #job 1
-        if: github.event_name == 'push'
-        runs-on: ubuntu-latest
-        steps: # Steps to be executrd in the job
-            - name: "Running on master/test push"
-              run: echo "Running on master/test push"              
-          
-              
-    on-pull-request: #job 2
-        if: github.event_name == 'pull_request' 
-        runs-on: ubuntu-latest
-        steps: # Steps to be executrd in the job
-            - name: "Running on master/test pull"
-              run: echo "Running on pull-request"  
-              
-     on-pull-request: #job 2
-        if: github.event_name == 'pull_request' &&  github.event_action == 'closed'
-        runs-on: ubuntu-latest
-        steps: # Steps to be executrd in the job
-            - name: "Running on master/test pull"
-              run: echo "Running on pull-request closed"            
 
-    on-worklow-dispact: # job3
-        if: github.event_name == 'workflow_dispatc'
-        runs-on: ubuntu-latest
-        steps: # Steps to be executrd in the job
-            - name: "Running on workflow dispatch"
-              run: echo "Running on workflow dispatch" 
+  # --------------------------------------------------------
+  # JOB 1: PUSH
+  # --------------------------------------------------------
+  # This job executes ONLY when the workflow is triggered
+  # by a push event.
+  on-push:
+    if: github.event_name == 'push'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display push event message
+        run: echo "Running workflow because of a push event"
+
+  # --------------------------------------------------------
+  # JOB 2: PULL REQUEST CLOSED
+  # --------------------------------------------------------
+  # This job executes ONLY when:
+  # 1. The event is pull_request.
+  # 2. The PR activity is closed.
+  #
+  # Note: The event filter above already restricts this
+  # workflow to closed events. The condition below makes
+  # the job's intention explicit.
+  on-pull-request-closed:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      # This step runs when the PR is merged.
+      - name: Pull request merged
+        if: github.event.pull_request.merged == true
+        run: echo "Pull request was successfully merged"
+
+      # This step runs when the PR is closed without merging.
+      - name: Pull request closed without merging
+        if: github.event.pull_request.merged == false
+        run: echo "Pull request was closed without merging"
+
+  # --------------------------------------------------------
+  # JOB 3: WORKFLOW DISPATCH
+  # --------------------------------------------------------
+  # This job executes ONLY when we manually trigger
+  # the workflow from GitHub Actions.
+  on-workflow-dispatch:
+    if: github.event_name == 'workflow_dispatch'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display manual execution message
+        run: echo "Workflow manually triggered from GitHub"
+
+  # --------------------------------------------------------
+  # JOB 4: SCHEDULE
+  # --------------------------------------------------------
+  # This job executes automatically according to
+  # the cron schedule defined above.
+  on-schedule:
+    if: github.event_name == 'schedule'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display scheduled execution message
+        run: echo "Workflow executed automatically on schedule"
